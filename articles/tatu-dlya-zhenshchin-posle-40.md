@@ -56,7 +56,7 @@ keywords:
 ![Цветная татуировка с цветами на плече, кадр обрезан ниже лица](../images/tatu-dlya-zhenshchin-posle-40/cvety-na-pleche.jpg)
 *Цветочная композиция на плече: по описанию автора фото, к ней дополняли цветы тем же мастером. Иллюстративное фото.* Фото: Tony Alter (Ньюпорт-Ньюс, США), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Flower_Addition.jpg), лицензия [CC BY 2.0](https://creativecommons.org/licenses/by/2.0).
 
-Если вы выбираете между чёрным и цветом: [Чёрно-белая или цветная тату: что выбрать](/tattoo-spravochnik/chernaya-ili-cvetnaya-tatu/). Если боитесь не сохранить мелкие детали: [Маленькие тату: какие детали не выдерживают времени](/tattoo-spravochnik/malenkie-tatu/).
+Если вы выбираете между чёрным и цветом: [Цветное или чёрное тату: что лучше держится](/tattoo-spravochnik/cvetnoe-ili-chernoe-tatu/). Если боитесь не сохранить мелкие детали: [Маленькие тату: какие детали не выдерживают времени](/tattoo-spravochnik/malenkie-tatu/).
 
 ## Уход за кожей после сеанса
 
