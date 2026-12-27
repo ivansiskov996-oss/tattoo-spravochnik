@@ -15,6 +15,7 @@ SITE_NAME = "ТатуНаХоду — справочник по тату"
 SITE_DESC = "Практичные ответы о татуировках от московской тату-студии «ТатуНаХоду»: заживление, уход, боль, подготовка к сеансу."
 BOOK_URL = "https://t.me/tatunahody"
 CHANNEL_URL = "https://t.me/tattoo_na_hodu"
+MAX_CHANNEL_URL = "https://max.ru/id292401643083_biz"
 ORG = {"@type": "Organization", "name": "ТатуНаХоду", "url": SITE_URL + "/",
        "sameAs": [BOOK_URL, CHANNEL_URL],
        "address": {"@type": "PostalAddress", "streetAddress": "Нижегородская ул., 5", "addressLocality": "Москва", "addressCountry": "RU"}}
@@ -57,6 +58,17 @@ def render_body(a):
     h = re.sub(r'<h2 id="[^"]*">Записаться в ТатуНаХоду</h2>(.*?)(?=<h2|$)', lambda m: f'<section class="cta-box"><h2>Записаться в ТатуНаХоду</h2>{m.group(1)}</section>', h, flags=re.S)
     h = re.sub(r'(<h2 id="[^"]*">Источники изображений</h2>.*)$', r'<section class="credits">\1</section>', h, flags=re.S)
     return h
+
+def with_subscribe(body):
+    """Insert the subscribe block after the first paragraph and before image credits (or at the end)."""
+    i = body.find("</p>")
+    if i != -1:
+        i += len("</p>")
+        body = body[:i] + "\n" + SUBSCRIBE + body[i:]
+    j = body.find('<section class="credits">')
+    if j != -1:
+        return body[:j] + SUBSCRIBE + "\n" + body[j:]
+    return body + "\n" + SUBSCRIBE
 
 CSS = """
 :root{--red:#b4232b;--ink:#141414;--muted:#666;--bg:#f6f3ee}
@@ -112,6 +124,15 @@ figcaption a{color:var(--muted)}
 .list .thumb{display:block;width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin-bottom:12px}
 footer{max-width:820px;margin:0 auto;padding:24px 20px;font-size:13.5px;color:var(--muted)}
 footer a{color:var(--muted)}
+.sub-box{background:#fff6e5;border:2px solid var(--ink);border-radius:16px;padding:20px 22px;margin:2em 0}
+.sub-box h2{margin-top:0}
+.sub-box p{margin:.4em 0 1em}
+.sub-box .acts{display:flex;gap:10px;flex-wrap:wrap}
+.sub-box .btn{min-width:140px;text-align:center}
+.sub-box .btn.tg{background:#229ed9}
+.sub-box .btn.max{background:#5b4bff}
+.sticky .btn.max{background:#5b4bff;border-color:#5b4bff}
+@media(max-width:520px){.sticky .btn{padding:9px 8px;font-size:14px}}
 """
 
 # Plain strings: the counter JS contains braces that must not be parsed as f-string fields.
@@ -129,6 +150,15 @@ METRIKA_HEAD = """<!-- Yandex.Metrika counter -->
 
 METRIKA_BODY = """<noscript><div><img src="https://mc.yandex.ru/watch/114631001" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 <!-- /Yandex.Metrika counter -->"""
+
+SUBSCRIBE = (
+    '<section class="sub-box"><h2>Новые работы и разборы тату каждый день</h2>'
+    '<p>Подписывайтесь на каналы Тату на Ходу, где удобнее:</p>'
+    '<div class="acts">'
+    f'<a class="btn tg" href="{CHANNEL_URL}" rel="noopener" target="_blank">Telegram</a>'
+    f'<a class="btn max" href="{MAX_CHANNEL_URL}" rel="noopener" target="_blank">MAX</a>'
+    '</div></section>'
+)
 
 def page(title, desc, canonical, body, og_image=None, og_type="website", jsonld=(), keywords=None):
     og_img = f'<meta property="og:image" content="{og_image}">\n<meta name="twitter:image" content="{og_image}">' if og_image else ""
@@ -163,8 +193,8 @@ def page(title, desc, canonical, body, og_image=None, og_type="website", jsonld=
 <main>
 {body}
 </main>
-<footer>© {TODAY.year} Тату-студия «ТатуНаХоду», Москва, Нижегородская ул., 5. Материалы справочника не являются медицинской консультацией. · <a href="{BOOK_URL}" rel="noopener" target="_blank">Записаться в Telegram</a> · <a href="{CHANNEL_URL}" rel="noopener" target="_blank">Наш канал</a></footer>
-<div class="sticky"><div class="in"><div class="txt">Есть вопрос про тату или хотите записаться? Ответим в Telegram.</div><div class="acts"><a class="btn" href="{BOOK_URL}" rel="noopener" target="_blank">Записаться</a><a class="btn ghost" href="{CHANNEL_URL}" rel="noopener" target="_blank">Канал</a></div></div></div>
+<footer>© {TODAY.year} Тату-студия «ТатуНаХоду», Москва, Нижегородская ул., 5. Материалы справочника не являются медицинской консультацией. · <a href="{BOOK_URL}" rel="noopener" target="_blank">Записаться в Telegram</a> · <a href="{CHANNEL_URL}" rel="noopener" target="_blank">Наш канал в Telegram</a> · <a href="{MAX_CHANNEL_URL}" rel="noopener" target="_blank">Наш канал в MAX</a></footer>
+<div class="sticky"><div class="in"><div class="txt">Есть вопрос про тату или хотите записаться? Ответим в Telegram.</div><div class="acts"><a class="btn" href="{BOOK_URL}" rel="noopener" target="_blank">Записаться</a><a class="btn ghost" href="{CHANNEL_URL}" rel="noopener" target="_blank">Telegram</a><a class="btn max" href="{MAX_CHANNEL_URL}" rel="noopener" target="_blank">MAX</a></div></div></div>
 </body>
 </html>
 """
@@ -184,6 +214,7 @@ def main():
         img = first_image(a)
         body = render_body(a).replace("<table>", '<div class="table"><table>').replace("</table>", "</table></div>")
         date_h = datetime.date.fromisoformat(a["date"]).strftime("%d.%m.%Y") if a["date"] else ""
+        body = with_subscribe(body)
         content = f'<div class="crumbs"><a href="{BASE}/">Справочник</a> › {html.escape(a["title"])}</div>\n<h1>{html.escape(a["title"])}</h1>\n<div class="meta">Тату-студия «ТатуНаХоду» · {date_h}</div>\n{body}'
         article_ld = {"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a["description"],
                       "inLanguage": "ru", "mainEntityOfPage": url, "datePublished": a["date"], "dateModified": a["date"],
@@ -211,6 +242,7 @@ def main():
     home = (f'<h1>Справочник по тату</h1><p>Честные и практичные ответы на частые вопросы о татуировках: как заживает тату, чем за ним ухаживать, больно ли и как подготовиться к сеансу. '
             f'Пишем на основе опыта студии «ТатуНаХоду» (Москва) и проверенных медицинских источников. Новые статьи выходят регулярно.</p>'
             f'<blockquote><p>Материалы справочника не являются медицинским советом. При признаках воспаления обращайтесь к врачу.</p></blockquote>'
+            + SUBSCRIBE +
             f'<h2>Статьи</h2><ul class="list">{items}</ul>')
     site_ld = {"@context": "https://schema.org", "@type": "WebSite", "name": SITE_NAME, "url": SITE_URL + "/", "inLanguage": "ru", "publisher": ORG}
     open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(
@@ -226,7 +258,7 @@ def main():
     open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n")
     llms = [f"# {SITE_NAME}", "", f"> {SITE_DESC}", "",
             "Справочник ведёт тату-студия «ТатуНаХоду» (Москва, Нижегородская ул., 5). Статьи — практические ответы на частые вопросы о татуировках; это не медицинская консультация.",
-            f"Запись и вопросы: {BOOK_URL} · Канал студии: {CHANNEL_URL}", "", "## Статьи", ""]
+            f"Запись и вопросы: {BOOK_URL} · Канал студии в Telegram: {CHANNEL_URL} · Канал студии в MAX: {MAX_CHANNEL_URL}", "", "## Статьи", ""]
     llms += [f"- [{a['title']}]({a['_url']}): {a['description']}" for a in pub]
     open(os.path.join(OUT, "llms.txt"), "w", encoding="utf-8").write("\n".join(llms) + "\n")
     open(os.path.join(OUT, ".nojekyll"), "w").write("")
